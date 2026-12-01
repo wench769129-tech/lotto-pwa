@@ -1,14 +1,29 @@
 {
  "sample": false,
- "updatedAt": "2026-11-27T22:31:25.309Z",
+ "updatedAt": "2026-12-01T17:02:10.191Z",
  "next": {
-  "period": "115110",
-  "date": "2026-12-01",
-  "jackpot": 60861057,
-  "estSales": 93290650,
+  "period": "115111",
+  "date": "2026-12-04",
+  "jackpot": 84238192,
+  "estSales": 93451650,
   "jackpotEstimated": true
  },
  "draws": [
+  {
+   "period": "115110",
+   "date": "2026-12-01",
+   "numbers": [
+    8,
+    27,
+    32,
+    35,
+    40,
+    42
+   ],
+   "special": 26,
+   "jackpotPool": 62245306,
+   "jackpotWinners": 0
+  },
   {
    "period": "115109",
    "date": "2026-11-27",
