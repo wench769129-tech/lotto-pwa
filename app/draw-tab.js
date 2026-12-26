@@ -1,5 +1,5 @@
 // 「開獎」分頁：最新開獎、手動兌獎、我的彩券（自動兌獎）、歷史開獎查詢。
-// 歷史資料讀 data/history.json（全部期別＋各獎項單注獎金）；讀不到時先用 latest.json 的近期開獎頂著。
+// 歷史資料讀 data/history.json（全部期別＋各獎項單注獎金），再疊上手機自己抓到的近期資料；讀不到時先用 latest.json 的近期開獎頂著。
 import { TIERS, PRICE, MAX_PICK, TAX_FREE_MAX, nCr, checkTicket, validatePick, ticketStatus, summarize, mergeTickets, daysUntil } from './checker.js';
 import { appConfirm, appAlert } from './dialog.js';
 
@@ -22,13 +22,14 @@ const store = {
 let H; // { draws, byPeriod, latest, next, partial }
 const st = { picked: new Set(), period: null, other: '', result: null, msg: '', filter: 'all', q: '', shown: 20 };
 
-async function loadHistory(latestData) {
+async function loadHistory(latestData, extra = []) {
   let draws = [];
   try {
     const h = await fetch('data/history.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null));
     draws = h?.draws ?? [];
   } catch { /* 離線又沒快取時用 latest.json */ }
   const byPeriod = new Map(draws.map((d) => [d.period, d]));
+  for (const d of extra) byPeriod.set(d.period, d); // 手機自己向台彩抓到的資料（app/live.js）
   for (const d of latestData.draws) {
     if (!byPeriod.has(d.period)) byPeriod.set(d.period, { ...d, redeemBy: null, prize: null, winners: null });
   }
@@ -340,8 +341,8 @@ function onInput(e) {
   else if (e.target.id === 'h-q') { st.q = e.target.value; st.shown = 20; renderHistoryList(); }
 }
 
-export async function initDraw(latestData) {
-  H = await loadHistory(latestData);
+export async function initDraw(latestData, extraHistory = []) {
+  H = await loadHistory(latestData, extraHistory);
   st.period = H.latest.period;
   renderAll();
   const tab = $('#tab-draw');

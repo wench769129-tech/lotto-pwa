@@ -4,6 +4,9 @@ import { pickSets } from './picker.js';
 import { initDraw, onTabShown } from './draw-tab.js';
 import { C, matchProb, breakEvenJackpot, drawsLeftInMonth, comboSummary, frequency } from './stats.js';
 import { staleInfo, staleMessage } from './stale.js';
+import { loadLive, withLive, fetchLive, importPasted, liveMonths } from './live.js';
+import { monthUrl } from './lotto-core.js';
+import { showDialog, appAlert } from './dialog.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const fmt = (n, d = 0) => n.toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -319,18 +322,67 @@ function registerSW() {
   });
 }
 
-async function init() {
-  data = await fetch('data/latest.json', { cache: 'no-cache' }).then((r) => r.json());
-  const upd = new Date(data.updatedAt);
-  const el = $('#updated');
-  el.textContent = `資料更新 ${upd.getMonth() + 1}/${upd.getDate()}`;
-  el.classList.toggle('stale', Date.now() - upd > 4 * 864e5);
-  $('#sample-banner').hidden = !data.sample;
+// ---------- 資料過期提醒、手機直接抓台彩、貼上更新 ----------
+function renderStale() {
   const stale = staleInfo(data);
-  if (stale) { const b = $('#stale-banner'); b.textContent = staleMessage(stale); b.hidden = false; el.classList.add('stale'); }
+  const b = $('#stale-banner');
+  $('#updated').classList.toggle('stale', !!stale);
+  b.hidden = !stale;
+  if (stale) b.innerHTML = `${esc(staleMessage(stale))}<button type="button" class="banner-btn" data-act="paste">貼上更新</button>`;
+}
+
+// 開啟時在背景向台彩抓本月與上月；有新的期數就重新整理一次（1 分鐘內最多一次，避免一直重整）
+async function refreshLive() {
+  try {
+    const added = await fetchLive();
+    const last = Number(sessionStorage.getItem('lotto.liveReload') || 0);
+    if (added > 0 && Date.now() - last > 60e3) {
+      sessionStorage.setItem('lotto.liveReload', String(Date.now()));
+      location.reload();
+    }
+  } catch { /* 抓不到（跨站限制或沒網路）：過期時橫幅上有「貼上更新」 */ }
+}
+
+async function pasteUpdate() {
+  const from = data.draws[0]?.date.slice(0, 7) ?? '';
+  const months = liveMonths().filter((m) => m >= from).reverse();
+  const links = months.map((m) => `<a href="${monthUrl(m)}" target="_blank" rel="noopener">打開 ${Number(m.slice(5))} 月開獎資料</a>`).join('');
+  const ok = await showDialog({
+    message: '自動更新抓不到資料時，可以手動貼上：',
+    html: `<ol class="paste-steps">
+        <li>點下面的連結，會打開台彩的開獎資料（一大段文字）</li>
+        <li>長按文字，選「全選」再「複製」</li>
+        <li>回到這裡，貼在框框裡，按「更新」</li>
+      </ol>
+      <div class="paste-links">${links}</div>
+      <textarea class="paste-box" rows="4" placeholder="在這裡貼上" autocomplete="off" spellcheck="false"></textarea>
+      ${months.length > 1 ? '<p class="note">兩個月都缺的話，貼完一個月再按一次「貼上更新」貼另一個月。</p>' : ''}`,
+    ok: '更新',
+  });
+  if (!ok) return;
+  const text = document.querySelector('.app-dialog .paste-box')?.value ?? '';
+  try {
+    const r = importPasted(text);
+    await appAlert(`已更新：讀到 ${r.count} 期開獎資料，最新是第 ${r.latest} 期。`);
+    location.reload();
+  } catch (e) {
+    await appAlert(`讀不到貼上的內容（${e.message}）。請確認有「全選」後完整複製再貼上。`);
+  }
+}
+
+async function init() {
+  const site = await fetch('data/latest.json', { cache: 'no-cache' }).then((r) => r.json());
+  let live = { data: site, history: [] };
+  try { live = withLive(site, loadLive()); } catch { /* 手機上存的資料壞了就只用網站資料 */ }
+  data = live.data;
+  const upd = new Date(data.updatedAt);
+  $('#updated').textContent = `資料更新 ${upd.getMonth() + 1}/${upd.getDate()}`;
+  $('#sample-banner').hidden = !data.sample;
+  renderStale();
+  $('#stale-banner').addEventListener('click', (e) => { if (e.target.closest('[data-act="paste"]')) pasteUpdate(); });
 
   renderEV(); renderNums(); renderPack(); renderBudget();
-  await initDraw(data);
+  await initDraw(data, live.history);
   $('#tab-nums').addEventListener('click', onNumsClick);
   $('#tab-pack').addEventListener('click', onPackClick);
   $('#tab-budget').addEventListener('change', onBudgetChange);
@@ -338,6 +390,7 @@ async function init() {
   addEventListener('hashchange', showTab);
   showTab();
   registerSW();
+  refreshLive();
 }
 
 init();

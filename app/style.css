@@ -135,3 +135,10 @@ table.prize td small { font-size: .72rem; }
 .dlg-actions button { flex: 1; padding: 10px; font-weight: 600; }
 .dlg-ok { background: var(--accent); border-color: var(--accent); color: #fff; }
 .dlg-ok.danger { background: #dc2626; border-color: #dc2626; }
+
+/* 資料過期橫幅的按鈕與貼上更新視窗 */
+.banner-btn { display: block; margin-top: 6px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--hi); background: var(--card); color: var(--hi); font: inherit; font-weight: 600; }
+.paste-steps { margin: 0; padding-left: 1.3em; font-size: .88rem; line-height: 1.6; }
+.paste-links { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.paste-links a { color: var(--accent); font-weight: 600; }
+.paste-box { box-sizing: border-box; width: 100%; font: .8rem/1.4 ui-monospace, monospace; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; resize: vertical; }

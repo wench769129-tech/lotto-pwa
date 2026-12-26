@@ -14,5 +14,5 @@ export function staleInfo(data, now = new Date()) {
 const md = (iso) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 
 export function staleMessage(info) {
-  return `資料已過期：自動更新暫時抓不到台彩資料，最新只到第 ${info.lastPeriod} 期（${md(info.lastDate)}），${md(info.missedFrom)} 之後的開獎還沒抓到。查近期開獎或兌獎請以台彩官網為準。`;
+  return `資料已過期：最新只到第 ${info.lastPeriod} 期（${md(info.lastDate)}），${md(info.missedFrom)} 之後的開獎還沒抓到。可以按「貼上更新」手動補上，或以台彩官網為準。`;
 }
