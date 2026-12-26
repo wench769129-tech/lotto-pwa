@@ -8,12 +8,17 @@
 - `draw-tab.js`：「開獎」分頁（預設首頁）：最新開獎、手動兌獎（單式／複式 6~16 個）、我的彩券（存在手機、開獎後自動兌獎、篩選、匯出匯入）、歷史開獎查詢
 - `checker.js`：兌獎計算（獎項判斷、複式展開、5,000 元以上扣 20.4% 稅）
 - `data/history.json`：全部歷史開獎（2004 年起），每期含兌獎截止日 `redeemBy`、頭獎～普獎單注獎金 `prize[8]` 與中獎注數 `winners[8]`；由 `scripts/fetch-lotto.mjs` 第一次執行時補抓，之後每次只重抓最近兩個月
+- `live.js`、`lotto-core.js`：手機直接向台彩抓本月與上月開獎（台彩擋 GitHub 的海外 IP，但手機在台灣抓得到），存在手機並和網站資料合併；抓不到時資料過期橫幅有「貼上更新」。`lotto-core.js` 是和 `scripts/fetch-lotto.mjs` 共用的資料轉換
+- `stale.js`：下期開獎隔天中午後仍沒資料就顯示「資料已過期」
 - `picker.js`：選號（隨機選再刪熱門組合，任兩組最多重複 2 個號碼）
 - `stats.js`：組合數、對中機率、損益兩平頭獎、本月剩餘期數
 - `sw.js`、`manifest.json`、`icons/`：PWA 離線快取與加到主畫面（`icon.svg` 為原稿，PNG 由它輸出；iPhone 用 `apple-touch-icon.png`）
 - `data/latest.json`：**目前是示意資料**（`"sample": true`），由資料流程接手後改成真實資料
 - `preview/`：手機預覽截圖
 - 撞號風險與期望值計算直接引用 `../split-risk/split-risk.js`，部署時要保留這個相對位置
+
+## 手動補網站資料
+GitHub Actions 抓不到台彩時，在台灣打開 API 網址（`https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Lotto649Result?period&month=YYYY-MM&pageNum=1&pageSize=50`），把內容存成檔案，執行 `node scripts/import-raw.mjs 檔案.json`，會更新 `data/latest.json` 與 `data/history.json`。
 
 ## 本機預覽
 在 `lotto-pwa/` 資料夾執行 `python3 -m http.server`，開 `http://localhost:8000/app/`。

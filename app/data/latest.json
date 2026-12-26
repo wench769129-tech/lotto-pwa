@@ -1,14 +1,119 @@
 {
  "sample": false,
- "updatedAt": "2026-12-01T17:02:10.191Z",
+ "updatedAt": "2026-12-26T11:46:45.305Z",
  "next": {
-  "period": "115111",
-  "date": "2026-12-04",
-  "jackpot": 84238192,
-  "estSales": 93451650,
+  "period": "115118",
+  "date": "2026-12-29",
+  "jackpot": 40777750,
+  "estSales": 97178438,
   "jackpotEstimated": true
  },
  "draws": [
+  {
+   "period": "115117",
+   "date": "2026-12-25",
+   "numbers": [
+    7,
+    9,
+    13,
+    20,
+    32,
+    43
+   ],
+   "special": 37,
+   "jackpotPool": 19870285,
+   "jackpotWinners": 0
+  },
+  {
+   "period": "115116",
+   "date": "2026-12-22",
+   "numbers": [
+    6,
+    10,
+    17,
+    28,
+    30,
+    33
+   ],
+   "special": 35,
+   "jackpotPool": 100000000,
+   "jackpotWinners": 1
+  },
+  {
+   "period": "115115",
+   "date": "2026-12-18",
+   "numbers": [
+    4,
+    8,
+    26,
+    40,
+    48,
+    49
+   ],
+   "special": 1,
+   "jackpotPool": 21389339,
+   "jackpotWinners": 0
+  },
+  {
+   "period": "115114",
+   "date": "2026-12-15",
+   "numbers": [
+    3,
+    28,
+    31,
+    32,
+    45,
+    47
+   ],
+   "special": 12,
+   "jackpotPool": 154974856,
+   "jackpotWinners": 2
+  },
+  {
+   "period": "115113",
+   "date": "2026-12-11",
+   "numbers": [
+    8,
+    21,
+    25,
+    39,
+    48,
+    49
+   ],
+   "special": 38,
+   "jackpotPool": 130298862,
+   "jackpotWinners": 0
+  },
+  {
+   "period": "115112",
+   "date": "2026-12-08",
+   "numbers": [
+    7,
+    12,
+    13,
+    40,
+    44,
+    45
+   ],
+   "special": 33,
+   "jackpotPool": 108291424,
+   "jackpotWinners": 0
+  },
+  {
+   "period": "115111",
+   "date": "2026-12-04",
+   "numbers": [
+    13,
+    18,
+    27,
+    28,
+    35,
+    42
+   ],
+   "special": 44,
+   "jackpotPool": 84931212,
+   "jackpotWinners": 0
+  },
   {
    "period": "115110",
    "date": "2026-12-01",
@@ -832,111 +937,6 @@
    ],
    "special": 11,
    "jackpotPool": 103629462,
-   "jackpotWinners": 0
-  },
-  {
-   "period": "115055",
-   "date": "2026-05-22",
-   "numbers": [
-    12,
-    13,
-    16,
-    21,
-    28,
-    48
-   ],
-   "special": 30,
-   "jackpotPool": 83046488,
-   "jackpotWinners": 0
-  },
-  {
-   "period": "115054",
-   "date": "2026-05-19",
-   "numbers": [
-    4,
-    20,
-    22,
-    26,
-    38,
-    47
-   ],
-   "special": 27,
-   "jackpotPool": 62471941,
-   "jackpotWinners": 0
-  },
-  {
-   "period": "115053",
-   "date": "2026-05-15",
-   "numbers": [
-    16,
-    29,
-    30,
-    35,
-    42,
-    43
-   ],
-   "special": 1,
-   "jackpotPool": 42215134,
-   "jackpotWinners": 0
-  },
-  {
-   "period": "115052",
-   "date": "2026-05-12",
-   "numbers": [
-    6,
-    12,
-    18,
-    19,
-    32,
-    36
-   ],
-   "special": 34,
-   "jackpotPool": 19902518,
-   "jackpotWinners": 0
-  },
-  {
-   "period": "115051",
-   "date": "2026-05-08",
-   "numbers": [
-    10,
-    18,
-    25,
-    28,
-    39,
-    43
-   ],
-   "special": 48,
-   "jackpotPool": 100377592,
-   "jackpotWinners": 1
-  },
-  {
-   "period": "115050",
-   "date": "2026-05-05",
-   "numbers": [
-    4,
-    17,
-    23,
-    28,
-    33,
-    37
-   ],
-   "special": 15,
-   "jackpotPool": 77731921,
-   "jackpotWinners": 0
-  },
-  {
-   "period": "115049",
-   "date": "2026-05-01",
-   "numbers": [
-    7,
-    22,
-    27,
-    35,
-    43,
-    48
-   ],
-   "special": 45,
-   "jackpotPool": 60668414,
    "jackpotWinners": 0
   }
  ]
