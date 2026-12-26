@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: 22
       - name: 測試
-        run: node --test scripts/fetch-lotto.test.mjs app/picker.test.mjs app/checker.test.mjs split-risk/split-risk.test.mjs
+        run: node --test scripts/fetch-lotto.test.mjs app/picker.test.mjs app/checker.test.mjs app/stale.test.mjs split-risk/split-risk.test.mjs
       - name: 抓取台彩資料
         run: node scripts/fetch-lotto.mjs
       - name: 有變動才提交
