@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseItem, nextDrawDate, nextPeriod, displayPeriod, estimateNext, merge, monthsBack, parseHistoryItem, allMonths, monthsToFetch, mergeHistory, formatHistory } from './fetch-lotto.mjs';
+import { parseItem, nextDrawDate, nextPeriod, displayPeriod, estimateNext, merge, monthsBack, parseHistoryItem, allMonths, monthsToFetch, mergeHistory, formatHistory, describeRejection } from './fetch-lotto.mjs';
 import { readFileSync } from 'node:fs';
 
 // 依 2026-11-04 台彩 API 實際回傳格式（固定樣本 scripts/fixtures/raw-115102.json；app/data/raw-sample.json 每次抓資料會被覆蓋，不能拿來測試）
@@ -93,4 +93,15 @@ test('mergeHistory 新資料覆蓋舊資料並由新到舊排序', () => {
 test('formatHistory 輸出合法 JSON', () => {
   const h = { updatedAt: 'x', emptyMonths: [], draws: [{ period: '1' }, { period: '2' }] };
   assert.deepEqual(JSON.parse(formatHistory(h)), h);
+});
+
+test('describeRejection 印出狀態碼、防火牆標頭與內容開頭', () => {
+  const h = new Headers({ server: 'cloudflare', 'cf-ray': 'abc-TPE', 'content-type': 'text/html' });
+  const out = describeRejection(403, h, '<html>\n  <title>Access denied</title> ' + 'x'.repeat(900));
+  assert.match(out, /^HTTP 403/);
+  assert.match(out, /server: cloudflare/);
+  assert.match(out, /cf-ray: abc-TPE/);
+  assert.match(out, /內容：<html> <title>Access denied<\/title>/);
+  assert.ok(out.length < 800);
+  assert.match(describeRejection(403, new Headers(), ''), /（空白）/);
 });

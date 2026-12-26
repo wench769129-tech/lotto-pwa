@@ -3,6 +3,7 @@ import { RULES, analyzeCombo, fixedPrizeEV, midPrizeEV, validateCombo } from '..
 import { pickSets } from './picker.js';
 import { initDraw, onTabShown } from './draw-tab.js';
 import { C, matchProb, breakEvenJackpot, drawsLeftInMonth, comboSummary, frequency } from './stats.js';
+import { staleInfo, staleMessage } from './stale.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const fmt = (n, d = 0) => n.toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -325,6 +326,8 @@ async function init() {
   el.textContent = `資料更新 ${upd.getMonth() + 1}/${upd.getDate()}`;
   el.classList.toggle('stale', Date.now() - upd > 4 * 864e5);
   $('#sample-banner').hidden = !data.sample;
+  const stale = staleInfo(data);
+  if (stale) { const b = $('#stale-banner'); b.textContent = staleMessage(stale); b.hidden = false; el.classList.add('stale'); }
 
   renderEV(); renderNums(); renderPack(); renderBudget();
   await initDraw(data);

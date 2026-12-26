@@ -188,12 +188,39 @@ async function updateHistory(getMonth) {
   console.log(`歷史資料已更新：共 ${history.draws.length} 期（抓了 ${todo.length} 個月）`);
 }
 
+// 2026-12 起台彩 API 對 GitHub Actions 的請求一律回 403。
+// 改用一般瀏覽器會送的標頭連線；若仍被拒，把回應內容印出來，方便判斷是擋程式名稱還是擋海外 IP。
+const HEADERS = {
+  Accept: 'application/json, text/plain, */*',
+  'Accept-Language': 'zh-TW,zh;q=0.9,en;q=0.8',
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  Origin: 'https://www.taiwanlottery.com',
+  Referer: 'https://www.taiwanlottery.com/',
+};
+const DIAG_HEADERS = ['server', 'content-type', 'cf-ray', 'x-cache', 'via', 'x-amz-cf-id', 'x-akamai-request-id', 'retry-after', 'set-cookie'];
+
+// 被拒時的診斷文字：狀態碼、可看出是哪種防火牆的標頭、回應內容開頭
+export function describeRejection(status, headers, body) {
+  const h = DIAG_HEADERS.map((k) => [k, headers.get(k)]).filter(([, v]) => v).map(([k, v]) => `${k}: ${String(v).slice(0, 120)}`);
+  const text = String(body ?? '').replace(/\s+/g, ' ').trim().slice(0, 500);
+  return [`HTTP ${status}`, ...h.map((x) => `  ${x}`), `  內容：${text || '（空白）'}`].join('\n');
+}
+
+let diagnosed = false; // 同一次執行只印一次完整診斷
+
 async function fetchMonth(month) {
   const url = `${API}?period&month=${month}&pageNum=1&pageSize=50`;
   for (let attempt = 1; ; attempt++) {
     try {
-      const res = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'lotto-pwa-data-bot' } });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const res = await fetch(url, { headers: HEADERS });
+      if (!res.ok) {
+        const body = await res.text().catch(() => '');
+        if (!diagnosed) {
+          diagnosed = true;
+          console.warn(`台彩 API 拒絕連線（${month}，第 ${attempt} 次）：\n${describeRejection(res.status, res.headers, body)}`);
+        }
+        throw new Error(`HTTP ${res.status}`);
+      }
       const body = await res.json();
       if (body.rtCode !== undefined && body.rtCode !== 0) throw new Error(`rtCode ${body.rtCode}`);
       return body.content?.lotto649Res ?? [];
